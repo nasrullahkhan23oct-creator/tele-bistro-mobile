@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tele Bistro System</title>
+
+<style>
+:root {
+  --primary: #1d89bb;
+  --primary-dark: #040708;
+  --sidebar: #99bada;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #1e293b;
+  --border: #dbe4ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+}
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background: var(--sidebar);
+  position: fixed;
+  height: 100vh;
+}
+
+.sidebar h2 {
+  padding: 20px;
+  margin: 0;
+  border-bottom: 1px solid #ccc;
+}
+
+.sidebar a {
+  display: block;
+  padding: 14px 20px;
+  text-decoration: none;
+  color: black;
+  transition: 0.2s;
+}
+
+.sidebar a:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+.sidebar a.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* Content */
+.content {
+  margin-left: 250px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  background: white;
+  padding: 15px;
+  border-bottom: 1px solid #ccc;
+}
+
+/* iframe */
+iframe {
+  width: 100%;
+  height: calc(100vh - 60px);
+  border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <h2>Tele Bistro</h2>
+
+  <nav>
+    <a href="dashboard.html" class="active">🏠 Dashboard</a>
+    <a href="Neue-Handy.html">📱 Neue Handy</a>
+    <a href="Gebraucht-Handy.html">📦 Gebraucht Handy</a>
+    <a href="Reparatur.html">🛠 Reparatur</a>
+    <a href="Kostenvoranschlag.html">💰 Kostenvoranschlag</a>
+  </nav>
+</aside>
+
+<!-- Content -->
+<main class="content">
+
+<header class="topbar">
+  <h3 id="pageTitle">🏠 Dashboard</h3>
+</header>
+
+<iframe id="mainFrame" src="dashboard.html"></iframe>
+
+</main>
+</div>
+
+<script>
+const links = document.querySelectorAll('.sidebar a');
+const frame = document.getElementById('mainFrame');
+const title = document.getElementById('pageTitle');
+
+// 🧹 Clean old broken data
+if (localStorage.getItem('currentPage')?.includes(" ")) {
+  localStorage.clear();
+}
+
+// Restore last page
+const savedPage = localStorage.getItem('currentPage');
+const savedTitle = localStorage.getItem('currentTitle');
+
+if (savedPage) {
+  frame.src = savedPage;
+  title.innerText = savedTitle;
+
+  links.forEach(link => {
+    if (link.getAttribute("href") === savedPage) {
+      link.classList.add('active');
+    }
+  });
+}
+
+links.forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+
+    const page = this.getAttribute("href");
+    const text = this.innerText;
+
+    frame.src = page;
+    title.innerText = text;
+
+    links.forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+
+    localStorage.setItem('currentPage', page);
+    localStorage.setItem('currentTitle', text);
+  });
+});
+</script>
+
+</body>
+</html> 

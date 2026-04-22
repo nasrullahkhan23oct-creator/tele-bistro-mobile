@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reparatur</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body { background: #f1f5f9; font-family: Arial, sans-serif; font-size: 13px; }
+    .repair-container {
+      background: #fff; padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      /* max-width: 880px; margin: 20px auto; color: #000; */
+    }
+    .invoice-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #0EA5E9; padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .header-left { line-height: 2.5; font-size: 12px ; margin-left: 30px; margin-top: 10px;}
+    .header-right img { width: 150px; height: auto; margin-right:20px; margin-top: 10px;}
+
+    .info-bar {
+      display: flex; justify-content: flex-end; gap: 35px;
+      font-size: 12px; ;
+    }
+    .title {
+      text-align: center; font-weight: bold; color: #0EA5E9;
+      margin: 10px 0 15px; font-size: 20px; text-transform: uppercase;
+    }
+    .section-card {
+      border: 1px solid #f1f5f9; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 10px; background: #f8fafc;
+    }
+    .section-title {
+      background: #1d89bb; color: #fff; padding: 4px 10px;
+      font-size: 14px; font-weight: bold; border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .table td, .table th { padding: 4px; font-size: 12px; vertical-align: middle; }
+    textarea.form-control-sm { height: 50px; font-size: 12px; }
+    .checkbox-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .checkbox-list label { flex: 1 1 45%; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+
+    .footer {
+      margin-top: 10px; font-size: 10px; text-align: center;
+      border-top: 2px solid #0EA5E9; padding-top: 5px; line-height: 1.4;
+    }
+
+    .btn-print, .btn-pdf {
+      background: linear-gradient(90deg, #19859d, #010402);
+      color: white; padding: 7px 18px; border: none;
+      margin: 4px; border-radius: 8px; font-size: 13px;
+    }
+
+    /* ✅ Print Style */
+    @media print {
+      @page { size: A4 portrait; margin: 5mm; }
+      body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .btn-print, .btn-pdf { display: none !important; }
+      .repair-container { box-shadow: none; border: none; width: 100%; margin: 0; padding: 10px; }
+
+      /* Logo او Address به تل ښکاره وي */
+      .invoice-header {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+      }
+      .header-left, .header-right img {
+        max-width: 100%;
+        word-break: break-word;
+      }
+
+      input[type=text], input[type=date], textarea, select {
+        border: none !important;
+        background: transparent !important;
+        font-size: 11px;
+        width: 100%;
+      }
+      input[type=checkbox] { display: none; }
+      .checkbox-mark::before {
+        content: '☐';
+        font-size: 12px;
+        margin-right: 5px;
+      }
+      .checkbox-mark.checked::before {
+        content: '☑';
+      }
+      .footer { font-size: 9px; }
+    }
+
+
+    .checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.checkbox-list label {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.section-card {
+  page-break-inside: avoid;
+}
+
+/* ===== MASTER HEADER (same as New Mobile) ===== */
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 130px;
+  border-bottom: 2px solid #0EA5E9;
+  padding: 10px 0 12px;
+  margin-bottom: 15px;
+}
+
+.form-header .header-left img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.form-header .header-center {
+  flex: 1;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.form-header .header-center h3 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.form-header .header-center p {
+  margin: 2px 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.form-header .header-right img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+  </style>
+</head>
+<body>
+  <div class="form-header">
+  <div class="header-left">
+    <img src="logo.jpg" alt="Logo">
+  </div>
+
+  <div class="header-center">
+    <h3>tele bistro</h3>
+    <p>
+      Kämmererstraße 50, 67547 Worms <br>
+      Mob: 0177 4719747 <br>
+      telebistroworms@icloud.com
+    </p>
+  </div>
+
+  <div class="header-right">
+    <img src="QR_Code.jpg" alt="QR Code">
+  </div>
+</div>
+<div class="info-bar">
+  <div>Datum: <input type="date" id="date" class="form-control form-control-sm d-inline-block w-auto" value="2026-04-04"></div>
+  <!-- <div>Beleg Nr: <span id="invoiceNum">1</span></div> -->
+</div>
+
+
+    <!-- Title -->
+    <!-- <h4 class="title">Tele Bistro</h4> -->
+
+    <!-- Kunden Information -->
+    <div class="section-card">
+      <div class="section-title">👤 Kunden Information</div>
+      <table class="table table-bordered">
+        <tr><td style="width:30%">Name</td><td><input type="text" class="form-control form-control-sm"></td></tr>
+        <tr><td>Vorname</td><td><input type="text" class="form-control form-control-sm"></td></tr>
+        <tr><td>Handy/Telefonnummer</td><td><input type="text" class="form-control form-control-sm"></td></tr>
+        <tr><td>Pin/Sperre</td><td><input type="text" class="form-control form-control-sm"></td></tr>
+      </table>
+    </div>
+
+    <!-- Geräte Information -->
+    <div class="section-card">
+      <div class="section-title">📦 Geräte Information</div>
+      <table class="table table-bordered">
+        <tr>
+          <td>Gerätetyp:</td>
+          <td>
+            <select class="form-control form-control-sm">
+              <option>Handy</option>
+              <option>Laptop</option>
+              <option>PC</option>
+              <option>Playstation</option>
+              <option>Nintendo switch</option>
+              <option>Game console</option>
+              <option>Playstation Controller</option>
+              
+            </select>
+          </td>
+          <td>Seriennummer:</td>
+          <td><input type="text" class="form-control form-control-sm"></td>
+        </tr>
+        <tr>
+          <td>IMEI nummer:</td>
+          <td><input type="text" class="form-control form-control-sm"></td>
+          <td>Marke:</td>
+          <td>
+            <select class="form-control form-control-sm">
+              <option>Samsung</option>
+              <option>Apple</option>
+              <option>Acer</option>
+              <option>Alcatel</option>
+              <option>Cat</option>
+              <option>Cubot</option>
+              <option>Doogee</option>
+              <option>Gigabyte</option>
+              <option>Gigaset</option>
+              <option>Google</option>
+              <option>HP</option>
+              <option>HTC</option>
+              <option>Huawei</option>
+              <option>Lenovo</option>
+              <option>LG</option>
+              <option>Micromax</option>
+              <option>Microsoft</option>
+              <option>Motorola</option>
+              <option>Nokia</option>
+              <option>Nothing</option>
+              <option>OnePlus</option>
+              <option>Oppo</option>
+              <option>Panasonic</option>
+              <option>Philips</option>
+              <option>POCO</option>
+              <option>Razer</option>
+              <option>Realme</option>
+              <option>Sharp</option>
+              <option>Sony</option>
+              <option>Sony Ericss</option>
+              <option>Vivo</option>
+              <option>Wiko</option>
+              <option>Xiaomi</option>
+              <option>ZTE</option>
+              <option>Fujitsu</option>
+              <option>Toshiba</option>
+              <option>Medion</option>
+              <option>Asus</option>
+              <option>Trekstor</option>
+              <option>Playstation</option>
+              <option>Nintendo</option>
+              
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>Model:</td>
+          <td><input type="text" class="form-control form-control-sm"></td>
+          <td>Farbe:</td>
+          <td>
+            <select class="form-control form-control-sm">
+              <option>Schwarz</option>
+              <option>Weiß</option>
+              <option>Blau</option>
+              <option>Gold</option>
+              <option>Grun</option>
+              <option>Rot</option>
+              <option>Lila</option>
+              <option>Pink</option>
+              <option>Gelb</option>
+              <option>Silber</option>
+              <option>Rose</option>
+              
+            </select>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Fehlerbeschreibung -->
+    <div class="section-card">
+      <div class="section-title">⚠️ Fehlerbeschreibung</div>
+      <div class="checkbox-list">
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Scheibe gebrochen</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Display</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Akku tausch</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Hauptkamera</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Sim-Fehler</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Geringe Betriebszeit</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Lautsprecher defekt</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Hängt sich auf</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Software</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Ladebuchse</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Logicboard</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Hörmuschel</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Mikrofone</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Kein Empfang</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> FRP</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Schlechtes Netz</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Oberschale</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Akku Deckel</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Ein/Aus Taste</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Wasserschaden</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Home Taste</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Startet nicht</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Lädt nicht</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Kamera Glas</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Neustart Problem</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Front Kamera</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Kontrolle</label>
+      </div>
+      <div class="mb-2">
+        <label class="fw-bold small">Bemerkungen</label>
+        <textarea class="form-control form-control-sm"></textarea>
+      </div>
+      <div class="checkbox-list">
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> 30% Display Risiko</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> 10% Mikrofone Risiko</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> 30% Wasserschaden Risiko</label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> Anzahlung (€) <input type="text" style="width: 70px;" class="form-control form-control-sm d-inline-block"></label>
+        <label class="checkbox-mark"><input type="checkbox" onchange="toggleCheck(this)"> 15 € Gerät Kontrolle kosten</label>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      tele bistro| Kämmererstraße 50, 67547 Worms  | Mob: 0177 4719747 | telebistroworms@icloud.com <br>
+      
+    </div>
+    <!-- <div class="d-flex justify-content-between mt-3 px-4">
+      <img src="qrcode.png" alt="QR Code Left" style="width: 30px; height: 30px;">
+      <img src="qrcode.png" alt="QR Code Right" style="width: 30px; height: 30px;">
+    </div> -->
+
+    <!-- Buttons -->
+    <div class="text-center mt-2">
+      <button class="btn-print" onclick="printForm()">🖨️ Drucken</button>
+      <button class="btn-pdf" onclick="downloadPDF()">📄 PDF Download</button>
+    </div>
+  </div>
+
+  <script>
+    let invoiceNum = localStorage.getItem('repairInvoiceNumber') || 1;
+    document.getElementById('invoiceNum').innerText = invoiceNum;
+
+    function toggleCheck(el) {
+      if (el.checked) {
+        el.closest('label').classList.add('checked');
+      } else {
+        el.closest('label').classList.remove('checked');
+      }
+    }
+
+    function printForm() {
+      window.print();
+      invoiceNum++;
+      localStorage.setItem('repairInvoiceNumber', invoiceNum);
+      document.getElementById('invoiceNum').innerText = invoiceNum;
+    }
+
+    function prepareForPDF() {
+      document.querySelectorAll('#repairForm input[type=checkbox]').forEach(cb => {
+        cb.style.display = 'none';
+        const label = cb.closest('label');
+        if (cb.checked) label.classList.add('checked'); else label.classList.remove('checked');
+      });
+    }
+
+    function restoreAfterPDF() {
+      document.querySelectorAll('#repairForm input[type=checkbox]').forEach(cb => {
+        cb.style.display = 'inline-block';
+      });
+    }
+
+    function downloadPDF() {
+      prepareForPDF();
+      const element = document.getElementById('repairForm');
+      const opt = {
+        margin: 0.2,
+        filename: `Reparatur-Auftrag-${invoiceNum}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().from(element).set(opt).save().then(() => {
+        restoreAfterPDF();
+        invoiceNum++;
+        localStorage.setItem('repairInvoiceNumber', invoiceNum);
+        document.getElementById('invoiceNum').innerText = invoiceNum;
+      });
+    }
+  </script>
+</body>
+</html>  

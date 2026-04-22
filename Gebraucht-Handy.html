@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gebraucht Handy</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+
+  <style>
+    body{
+      background:#f1f5f9;
+      font-family:Arial,sans-serif;
+      /* padding:20px; */
+    }
+
+    .invoice-container{
+      background:#fff;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 4px 20px rgba(0,0,0,.1);
+      /* max-width:1100px; */
+      margin:auto;
+    }
+
+    /* ===== SAME HEADER AS NEW MOBILE ===== */
+    .form-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      min-height:130px;
+      border-bottom:2px solid #0EA5E9;
+      padding:10px 0 12px;
+      margin-bottom:15px;
+    }
+
+    .form-header .header-left img,
+    .form-header .header-right img{
+      width:120px;
+      height:120px;
+      object-fit:contain;
+    }
+
+    .form-header .header-center{
+      flex:1;
+      text-align:center;
+      padding:0 20px;
+    }
+
+    .form-header .header-center h3{
+      margin:0;
+      font-size:34px;
+      font-weight:700;
+      text-transform:lowercase;
+    }
+
+    .form-header .header-center p{
+      margin:2px 0;
+      font-size:16px;
+      line-height:1.4;
+    }
+
+    .header-info{
+      display:flex;
+      justify-content:flex-end;
+      gap:40px;
+      margin-bottom:20px;
+      font-size:14px;
+      align-items:center;
+    }
+
+    .section-title{
+      background:#1d89bb;
+      color:white;
+      padding:8px 12px;
+      border-radius:6px;
+      margin:20px 0 10px;
+      font-size:16px;
+    }
+
+    .table th{
+      background:#1d89bb;
+      color:white;
+    }
+
+    .barcode{
+      display:block;
+      margin:20px auto;
+    }
+
+    .description-text{
+      text-align:center;
+      min-height:90px;
+      resize:none;
+    }
+
+    .footer{
+      margin-top:20px;
+      font-size:10px;
+      text-align:center;
+      border-top:2px solid #1d89bb;
+      padding-top:8px;
+      line-height:1.5;
+    }
+
+    .btn-print,.btn-pdf{
+      background:linear-gradient(90deg,#19859d,#010402);
+      color:white;
+      border:none;
+      padding:10px 25px;
+      margin:8px;
+      border-radius:8px;
+    }
+
+    @media print{
+      @page{
+        size:A4;
+        margin:5mm;
+      }
+
+      body{
+        background:white;
+        padding:0;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+      }
+
+      .btn,.btn-print,.btn-pdf{
+        display:none !important;
+      }
+
+      .invoice-container{
+        box-shadow:none;
+        width:100%;
+        max-width:100%;
+        padding:5mm;
+      }
+
+      table td,table th{
+        padding:4px !important;
+        font-size:11px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="invoice-container" id="invoice">
+
+  <!-- HEADER -->
+  <div class="form-header">
+    <div class="header-left">
+      <img src="logo.jpg" alt="Logo">
+    </div>
+
+    <div class="header-center">
+      <h3>tele bistro</h3>
+      <p>
+        Kämmererstraße 50, 67547 Worms <br>
+        Mob: 0177 4719747 <br>
+        telebistroworms@icloud.com
+      </p>
+    </div>
+
+    <div class="header-right">
+      <img src="QR_Code.jpg" alt="QR Code">
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div class="header-info">
+    <div>
+      Datum:
+      <input type="date" id="date" class="form-control form-control-sm d-inline-block w-auto">
+    </div>
+    <div>
+      Beleg Nr:
+      <span id="invoiceNum">1</span>
+    </div>
+  </div>
+
+  <!-- TITLE -->
+  <h5 class="text-center my-3">Gebraucht</h5>
+
+  <textarea id="description" class="form-control description-text">
+Jeder Artikel ist sorgfältig von Hand geprüft. Dadurch garantieren wir die Funktionsfähigkeit aller elektronischen Artikel und geben Sicherheit durch 12 Monate Telebistro Garantie.
+  </textarea>
+
+  <!-- DEVICE -->
+  <h5 class="section-title">Geräteinformationen</h5>
+  <div class="table-responsive">
+    <table class="table table-bordered text-center">
+      <thead>
+      <tr>
+        <th>Hersteller</th>
+        <th>Modell</th>
+        <th>Zustand</th>
+        <th>Speicher</th>
+        <th>A/Speicher</th>
+        <th>Farbe</th>
+        <th>IMEI</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><input type="text" class="form-control" value="iPhone"></td>
+        <td><input type="text" class="form-control" value="iPhone X"></td>
+        <td>
+          <select class="form-select">
+            <option selected>Gebraucht</option>
+            <option>Refurbished</option>
+          </select>
+        </td>
+        <td><input type="text" class="form-control" value="32 GB"></td>
+        <td><input type="text" class="form-control" value="32 GB"></td>
+        <td><input type="text" class="form-control" value="Weiß"></td>
+        <td>
+          <input type="text" id="imei" class="form-control"
+                 value="353039092879353" oninput="generateBarcode()">
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BARCODE -->
+  <svg id="barcode" class="barcode"></svg>
+
+  <!-- PRICE -->
+  <h5 class="section-title">Preis</h5>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <label>Einzelpreis (€)</label>
+      <input type="number" id="price" class="form-control" value="350" oninput="calculateSum()">
+    </div>
+    <div class="col-md-6">
+      <label>Summe (€)</label>
+      <input type="number" id="sum" class="form-control" value="350" readonly>
+    </div>
+  </div>
+
+  <!-- SIGNATURE -->
+  <div class="row mt-5">
+    <div class="col-6"></div>
+    <div class="col-6 text-center">
+      <div style="border-top:1px solid #000; padding-top:6px;">
+        <small>(Unterschrift des Verkäufers)</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    tele bistro | Kämmererstraße 50, 67547 Worms |
+    Mob: 0177 4719747 | telebistroworms@icloud.com
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="text-center mt-3">
+    <button class="btn btn-print" onclick="printInvoice()">🖨️ Drucken</button>
+    <button class="btn btn-pdf" onclick="downloadPDF()">📄 PDF Download</button>
+  </div>
+</div>
+
+<script>
+  let invoiceNum = parseInt(localStorage.getItem('usedInvoiceNumber')) || 1;
+  document.getElementById('invoiceNum').innerText = invoiceNum;
+
+  function calculateSum(){
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    document.getElementById('sum').value = price.toFixed(2);
+  }
+
+  function generateBarcode(){
+    const imei = document.getElementById('imei').value || '000000000000000';
+    JsBarcode("#barcode", imei, {
+      format:"CODE128",
+      width:2,
+      height:50,
+      displayValue:true
+    });
+  }
+
+  generateBarcode();
+
+  function replaceInputsWithText(){
+    document.querySelectorAll('.print-text').forEach(el => el.remove());
+
+    const elements = document.querySelectorAll('#invoice input, #invoice select, #invoice textarea');
+
+    elements.forEach(el=>{
+      if(el.type === "date") return;
+
+      const span = document.createElement('span');
+      span.classList.add('print-text');
+
+      if(el.tagName.toLowerCase() === "select"){
+        span.innerText = el.options[el.selectedIndex].text;
+      }else{
+        span.innerText = el.value;
+      }
+
+      if(el.tagName.toLowerCase() === "textarea"){
+        span.style.whiteSpace = "pre-line";
+        span.style.display = "block";
+        span.style.textAlign = "center";
+        span.style.minHeight = "90px";
+      }
+
+      el.style.display = "none";
+      el.parentNode.insertBefore(span, el);
+    });
+  }
+
+  function restoreInputs(){
+    document.querySelectorAll('#invoice input, #invoice select, #invoice textarea')
+      .forEach(el => el.style.display = 'block');
+
+    document.querySelectorAll('.print-text').forEach(el => el.remove());
+  }
+
+  function printInvoice(){
+    replaceInputsWithText();
+    window.print();
+    restoreInputs();
+
+    invoiceNum++;
+    localStorage.setItem('usedInvoiceNumber', invoiceNum);
+    document.getElementById('invoiceNum').innerText = invoiceNum;
+  }
+
+  function downloadPDF(){
+    replaceInputsWithText();
+
+    const element = document.getElementById('invoice');
+
+    html2pdf().from(element).set({
+      margin:0.2,
+      filename:`Used-Mobile-${invoiceNum}.pdf`,
+      image:{type:'jpeg', quality:0.98},
+      html2canvas:{scale:2},
+      jsPDF:{unit:'in', format:'a4', orientation:'portrait'}
+    }).save().then(()=>{
+      restoreInputs();
+
+      invoiceNum++;
+      localStorage.setItem('usedInvoiceNumber', invoiceNum);
+      document.getElementById('invoiceNum').innerText = invoiceNum;
+    });
+  }
+</script>
+
+</body>
+</html>
